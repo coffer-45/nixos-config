@@ -25,6 +25,10 @@ Included from the VS Code setup:
 - Git: Magit; projects and file tree: Doom's project tools and Treemacs.
 - Terminal: vterm with a Nix-built native module, for tools such as the already
   installed Codex CLI.
+- OpenCode: `SPC o c` opens a project-local terminal. Keys including Up/Down and
+  Esc go to OpenCode; `C-x o` switches back to Emacs. In OpenCode, `Ctrl+Space`
+  is the leader key (`Ctrl+Space`, then `l` lists sessions; `g` shows the
+  timeline). CLI appearance and bindings live in `~/.config/opencode/cli.json`.
 
 The VS Code extension packs, theme pack, language pack, Dependi panel, Codex
 audio integration, and Dev Containers UI have no direct Emacs equivalent here.

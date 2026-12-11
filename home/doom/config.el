@@ -24,6 +24,32 @@
 (after! vterm
   (setq vterm-shell (or (getenv "SHELL") "/run/current-system/sw/bin/fish")))
 
+(defun andrey/open-opencode ()
+  "Open OpenCode in a project-local vterm buffer with terminal keys intact."
+  (interactive)
+  (require 'vterm)
+  (let* ((program (or (executable-find "opencode")
+                      (user-error "OpenCode is not installed")))
+         (directory (or (doom-project-root) default-directory))
+         (name (format "*opencode: %s*" (directory-file-name directory)))
+         (buffer (get-buffer name)))
+    (when (file-remote-p directory)
+      (user-error "OpenCode vterm requires a local project"))
+    (when (and buffer (not (process-live-p (get-buffer-process buffer))))
+      (user-error "Close the inactive %s buffer before reopening" name))
+    (if buffer
+        (pop-to-buffer-same-window buffer)
+      (let ((default-directory directory)
+            (vterm-shell (shell-quote-argument program))
+            (vterm-buffer-name name))
+        (vterm)))
+    ;; Evil's normal state consumes Up/Down/Esc before OpenCode sees them.
+    ;; Only disable it in this dedicated buffer; C-x still controls Emacs.
+    (evil-local-mode -1)))
+
+(map! :leader
+      :desc "Open OpenCode" "o c" #'andrey/open-opencode)
+
 (after! plantuml-mode
   (when-let* ((plantuml (executable-find "plantuml"))
               (jar (expand-file-name "../lib/plantuml.jar"

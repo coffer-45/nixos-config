@@ -89,6 +89,7 @@ in
     yaml-language-server
     dockerfile-language-server
     zathura
+    sqlitebrowser
 
     # Multimedia and Wayland utilities
     ffmpeg
