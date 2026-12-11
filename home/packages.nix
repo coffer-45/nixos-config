@@ -10,7 +10,7 @@ let
     }).cisco-packet-tracer_9;
 
   # nixpkgs#581099: Discord requests OpenH264 2.5.1, but its asset cache only
-  # retains 2.7.0. Remove this override once the fix reaches nixos-unstable.
+  # retains 2.7.0. Remove this override once the fix reaches nixos-26.11.
   discordWithOpenH264Fix = pkgs.discord.override {
     unwrappedDiscord = pkgs.discord.passthru.unwrappedDiscord.overrideAttrs (old: {
       postInstall = (old.postInstall or "") + ''
