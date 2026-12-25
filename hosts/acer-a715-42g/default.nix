@@ -165,6 +165,7 @@ in
 
   environment.systemPackages = with pkgs; [
     git
+    ollama
     vim
     wget
     xwayland-satellite
