@@ -4,13 +4,37 @@
       display-line-numbers-type 'relative
       shell-file-name (executable-find "bash"))
 
+(load! "local-ollama-completion")
+
 ;; Keep text opaque while making the background 70% opaque.
 (setf (alist-get 'alpha-background default-frame-alist) 70)
 (dolist (frame (frame-list))
   (when (display-graphic-p frame)
     (set-frame-parameter frame 'alpha-background 70)))
 
-(add-to-list 'load-path (expand-file-name "~/.local/share/doom-vterm") t)
+;; Ghostel and its Consult/Evil extensions come from Home Manager, not Doom.
+(dolist (package '("doom-ghostel" "doom-consult-ghostel" "doom-evil-ghostel"))
+  (add-to-list 'load-path (expand-file-name package "~/.local/share") t))
+
+;; Never download or build a second copy of the Nix-provided native module.
+(setq ghostel-module-auto-install nil)
+(autoload 'ghostel "ghostel" nil t)
+(autoload 'ghostel-new "ghostel" nil t)
+(autoload 'ghostel-project "ghostel-project" nil t)
+(autoload 'ghostel-project-new "ghostel-project" nil t)
+(autoload 'consult-ghostel "consult-ghostel" nil t)
+(autoload 'consult-ghostel-project "consult-ghostel" nil t)
+(autoload 'ghostel-next "ghostel" nil t)
+(autoload 'ghostel-previous "ghostel" nil t)
+(autoload 'evil-ghostel-mode "evil-ghostel" nil t)
+
+(after! ghostel
+  (setq ghostel-shell (or (executable-find "fish") (getenv "SHELL")))
+  (add-hook 'ghostel-mode-hook #'evil-ghostel-mode))
+
+(after! consult
+  (require 'consult-ghostel)
+  (consult-ghostel-mode 1))
 
 ;; The user Home Manager generation is available before a full NixOS rebuild.
 ;; Expose its tools to GUI Emacs and all language servers.
@@ -19,36 +43,36 @@
     (add-to-list 'exec-path bin)
     (setenv "PATH" (concat bin path-separator (getenv "PATH")))))
 
-;; Keep Fish in interactive terminal buffers, while Emacs runs subprocesses
-;; through the POSIX shell above.
-(after! vterm
-  (setq vterm-shell (or (getenv "SHELL") "/run/current-system/sw/bin/fish")))
+(map! :leader
+      :desc "Ghostel terminal" "o t" #'ghostel
+      :desc "New Ghostel terminal" "o T" #'ghostel-new
+      :desc "Find Ghostel terminal" "o g" #'consult-ghostel
+      :desc "Next Ghostel terminal" "o ]" #'ghostel-next
+      :desc "Previous Ghostel terminal" "o [" #'ghostel-previous
+      :desc "Project Ghostel terminal" "p t" #'ghostel-project
+      :desc "New project Ghostel terminal" "p T" #'ghostel-project-new
+      :desc "Find project Ghostel terminal" "p g" #'consult-ghostel-project)
 
-(defun andrey/open-opencode ()
-  "Open OpenCode in a project-local vterm buffer with terminal keys intact."
+(defun andrey/open-yazi ()
+  "Open Yazi in a dedicated Ghostel buffer at the project root."
   (interactive)
-  (require 'vterm)
-  (let* ((program (or (executable-find "opencode")
-                      (user-error "OpenCode is not installed")))
+  (require 'ghostel)
+  (let* ((program (or (executable-find "yazi")
+                      (user-error "Yazi is not installed")))
          (directory (or (doom-project-root) default-directory))
-         (name (format "*opencode: %s*" (directory-file-name directory)))
+         (name (format "*yazi: %s*" (directory-file-name directory)))
          (buffer (get-buffer name)))
     (when (file-remote-p directory)
-      (user-error "OpenCode vterm requires a local project"))
-    (when (and buffer (not (process-live-p (get-buffer-process buffer))))
-      (user-error "Close the inactive %s buffer before reopening" name))
-    (if buffer
-        (pop-to-buffer-same-window buffer)
+      (user-error "Yazi requires a local directory"))
+    (if (and buffer (process-live-p (get-buffer-process buffer)))
+        (pop-to-buffer buffer)
+      ;; Preserve the old buffer's contents if its Yazi process has exited.
       (let ((default-directory directory)
-            (vterm-shell (shell-quote-argument program))
-            (vterm-buffer-name name))
-        (vterm)))
-    ;; Evil's normal state consumes Up/Down/Esc before OpenCode sees them.
-    ;; Only disable it in this dedicated buffer; C-x still controls Emacs.
-    (evil-local-mode -1)))
+            (buffer (generate-new-buffer name)))
+        (pop-to-buffer buffer)
+        (ghostel-exec buffer program)))))
 
-(map! :leader
-      :desc "Open OpenCode" "o c" #'andrey/open-opencode)
+(map! :leader :desc "Yazi in Ghostel" "o y" #'andrey/open-yazi)
 
 (after! plantuml-mode
   (when-let* ((plantuml (executable-find "plantuml"))

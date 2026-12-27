@@ -28,9 +28,6 @@
        undo
        vc
 
-       :term
-       vterm
-
        :checkers
        syntax
 

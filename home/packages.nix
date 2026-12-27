@@ -126,6 +126,6 @@ in
     pavucontrol
     telegram-desktop
     vlc
-    vscode
+    zed-editor
   ];
 }

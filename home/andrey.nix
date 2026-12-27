@@ -6,10 +6,6 @@
 }:
 
 let
-  doomVtermModule = pkgs.runCommand "doom-vterm-module" { } ''
-    mkdir -p "$out"
-    ln -s ${pkgs.emacsPackages.vterm}/share/emacs/site-lisp/elpa/vterm-*/vterm-module.so "$out/vterm-module.so"
-  '';
   doomJavaDebugJar = pkgs.runCommand "doom-java-debug-jar" { } ''
     mkdir -p "$out"
     ln -s ${pkgs.vscode-extensions.vscjava.vscode-java-debug}/share/vscode/extensions/vscjava.vscode-java-debug/server/com.microsoft.java.debug.plugin-*.jar "$out/plugin.jar"
@@ -21,6 +17,7 @@ in
     inputs.noctalia.homeModules.default
     ./noctalia.nix
     ./packages.nix
+    ./terminal.nix
     ./niri.nix
     ./visuals.nix
   ];
@@ -40,10 +37,6 @@ in
   };
   xdg.dataFile."doom-typst-grammar/libtree-sitter-typst.so" = {
     source = "${pkgs.tree-sitter-grammars.tree-sitter-typst}/parser";
-    force = true;
-  };
-  xdg.dataFile."doom-vterm/vterm-module.so" = {
-    source = "${doomVtermModule}/vterm-module.so";
     force = true;
   };
   xdg.dataFile."doom-java-debug/plugin.jar" = {

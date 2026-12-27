@@ -40,7 +40,7 @@ in
     options = "";
   };
 
-  # Needed for VS Code, Discord, Steam and Obsidian in home/packages.nix.
+  # Needed for Discord, Steam and Obsidian in home/packages.nix.
   nixpkgs.config.allowUnfree = true;
 
   boot.loader.systemd-boot.enable = true;
@@ -95,7 +95,7 @@ in
   services.udisks2.enable = true;
   programs.gnome-disks.enable = true;
 
-  # Provides the Secret Service for applications such as browsers and VS Code.
+  # Provides the Secret Service for applications such as browsers and Zed.
   # The NixOS module owns its D-Bus/PAM integration; do not start a second
   # Home Manager gnome-keyring service.
   services.gnome.gnome-keyring.enable = true;
