@@ -4,7 +4,7 @@
       display-line-numbers-type 'relative
       shell-file-name (executable-find "bash"))
 
-(load! "local-ollama-completion")
+(load! "local-llama-completion")
 
 ;; Keep text opaque while making the background 70% opaque.
 (setf (alist-get 'alpha-background default-frame-alist) 70)

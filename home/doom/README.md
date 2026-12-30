@@ -18,13 +18,14 @@ Included from the VS Code setup:
 - Python: Eglot with Pyright and Debugpy; project virtual environments remain project owned.
 - Java: Eclipse JDT LS with the Java Debug Server bundle, Maven, and Gradle.
 - Rust: rust-analyzer, Cargo, and LLDB DAP.
-- Local AI completion: `qwen2.5-coder:1.5b` via Ollama on `127.0.0.1:11434`.
+- Local AI completion: Qwen2.5-Coder 1.5B via `llama-server` on `127.0.0.1:8080`.
   In a local code file, type in Evil insert state and pause for a suggestion;
-  accept with `M-<right>`, or request one with `M-x local-ollama-completion-now`.
-  `M-x local-ollama-completion-mode` toggles it for the current buffer. Emacs
-  starts Ollama on the first request if no server is listening, and stops the
-  server it started when Emacs exits. Ollama unloads the model after 1 minute
-  without requests.
+  accept with `M-<right>`, or request one with `M-x local-llama-completion-now`.
+  `M-x local-llama-completion-mode` toggles it for the current buffer. Emacs
+  starts the server on the first request and stops it when Emacs exits.
+  The server unloads the model after 1 minute without requests.
+  The GGUF lives at `~/.local/share/llama.cpp/models/qwen2.5-coder-1.5b-q4_k_m.gguf`
+  by default; use `local-llama-completion-model-file` to override it.
 - Nix, Markdown, YAML, Dockerfiles: modes, language servers and lint tools.
 - Typst: `typst-ts-mode` and Tinymist; Tinymist exports PDF on save. Use
   `SPC m v` in a Typst buffer to open the generated PDF in Zathura.
