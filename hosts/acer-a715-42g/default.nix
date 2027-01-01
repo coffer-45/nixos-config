@@ -145,7 +145,16 @@ in
     };
   };
 
-  programs.steam.enable = true;
+  programs.steam = {
+    enable = true;
+    extraPackages = [ pkgs.mangohud ];
+  };
+  programs.gamemode = {
+    enable = true;
+    # Skip the privileged wrapper; we do not configure GameMode renicing.
+    enableRenice = false;
+  };
+  programs.gamescope.enable = true;
   virtualisation.docker.enable = true;
   zramSwap.enable = true;
 
@@ -166,6 +175,7 @@ in
   environment.systemPackages = with pkgs; [
     git
     llama-cpp
+    mangohud
     vim
     wget
     xwayland-satellite
